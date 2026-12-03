@@ -1,5 +1,492 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head><meta charset="UTF-8"><title>サーバーカルテ</title></head>
-<body><h1>Hello, サーバーカルテ! v2</h1></body>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サーバーカルテ｜はじめてのサーバーに、はじめての健康診断</title>
+<meta name="description" content="自宅サーバーをパソコンのアプリから診断し、外部公開の前後にありがちな設定ミスを日本語で知らせるデスクトップアプリ。導入手順と使い方。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='3' fill='%23F8FBFC' stroke='%2312324F' stroke-width='2'/%3E%3Cpath d='M16 10v10M11 15h10' stroke='%23C2410C' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* 配色はアプリ（app/frontend/src/style.css）と同じ */
+:root {
+  --desk: #DCE4EA;
+  --paper: #F8FBFC;
+  --line: #9FB4C2;
+  --ink: #12324F;
+  --muted: #4F6475;
+  --red: #C2410C;
+  --blue: #1B5E8C;
+  --tab: #E9F0F4;
+  --note-bg: #FFF3C4;
+  --note-line: #E2C25A;
+  --grade-a: #2E7D4F;
+  --grade-b: #1B5E8C;
+  --grade-c: #B98900;
+  --grade-d: #D9661F;
+  --grade-e: #B3261E;
+  --font-body: 'BIZ UDPGothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+  --font-head: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-mono: 'BIZ UDGothic', Consolas, 'Courier New', monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--desk); color: var(--ink); scroll-behavior: smooth; }
+body { margin: 0; font-family: var(--font-body); line-height: 1.8; font-size: 16px; background: var(--desk); }
+a { color: var(--blue); }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.4; }
+code, pre, kbd { font-family: var(--font-mono); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+
+/* ヘッダー */
+.site-head { background: var(--ink); color: #fff; }
+.site-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; flex-wrap: wrap; }
+.brand { font-family: var(--font-head); font-weight: 800; font-size: 20px; color: #fff; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.brand svg { flex: none; }
+.site-nav { display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 14px; }
+.site-nav a { color: #DCE4EA; text-decoration: none; }
+.site-nav a:hover { color: #fff; text-decoration: underline; }
+
+/* ファーストビュー */
+.hero { padding: 48px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+.eyebrow { font-size: 14px; color: var(--muted); letter-spacing: .08em; margin: 0 0 8px; }
+.hero h1 { font-size: clamp(28px, 5vw, 42px); margin: 0 0 16px; font-weight: 800; }
+.hero p.lead { font-size: 17px; margin: 0 0 24px; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 12px 22px; border-radius: 4px; text-decoration: none; font-weight: 700; border: 2px solid var(--ink); }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: var(--blue); border-color: var(--blue); }
+.btn.secondary { background: var(--paper); color: var(--ink); }
+.btn.secondary:hover { background: var(--tab); }
+
+/* カルテ風の画面イメージ */
+.mock { background: var(--paper); border: 2px solid var(--ink); border-radius: 4px; box-shadow: 6px 6px 0 rgba(18,50,79,.15); font-size: 14px; }
+.mock-head { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 14px; border-bottom: 2px solid var(--ink); gap: 8px; flex-wrap: wrap; }
+.mock-head strong { font-family: var(--font-head); font-size: 18px; }
+.mock-head span { font-family: var(--font-mono); color: var(--muted); font-size: 12px; }
+.mock-overall { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--tab); border-bottom: 1px solid var(--line); }
+.mock-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 9px 14px; border-bottom: 1px dashed var(--line); align-items: center; }
+.mock-row:last-of-type { border-bottom: none; }
+.mock-row .name { font-weight: 700; }
+.mock-row .mock-note { grid-column: 1 / -1; color: var(--muted); font-size: 13px; margin-top: -4px; }
+.mock-cap { text-align: right; font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.grade { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid; font-family: var(--font-head); font-weight: 800; font-size: 17px; flex: none; }
+.grade.lg { width: 44px; height: 44px; font-size: 24px; }
+.g-a { color: #fff; background: var(--grade-a); border-color: var(--grade-a); }
+.g-b { color: #fff; background: var(--grade-b); border-color: var(--grade-b); }
+.g-c { color: var(--ink); background: #F5D565; border-color: var(--grade-c); }
+.g-d { color: #fff; background: var(--grade-d); border-color: var(--grade-d); }
+.g-e { color: #fff; background: var(--grade-e); border-color: var(--grade-e); }
+
+/* セクション */
+section.block { padding: 40px 0; }
+section.block + section.block { border-top: 1px solid var(--line); }
+.sec-title { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px; font-size: clamp(22px, 3.6vw, 28px); }
+.sec-title .no { font-family: var(--font-mono); font-size: 14px; color: var(--red); font-weight: 400; }
+.sec-lead { margin: 0 0 24px; color: var(--muted); }
+.paper { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px; }
+
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 4px; padding: 16px 18px; }
+.card h3 { margin: 0 0 6px; font-size: 18px; }
+.card p { margin: 0; font-size: 15px; }
+.card .example { margin-top: 10px; font-size: 13px; color: var(--muted); }
+
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; counter-reset: flow; }
+.flow li { list-style: none; background: var(--tab); border-radius: 4px; padding: 14px; font-size: 14px; position: relative; }
+.flow li strong { display: block; font-family: var(--font-head); font-size: 16px; margin-bottom: 4px; }
+.flow-wrap { padding: 0; margin: 0; }
+
+.promise { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px 24px; padding: 0; margin: 0; list-style: none; }
+.promise li { padding-left: 30px; position: relative; }
+.promise li::before { content: ""; position: absolute; left: 0; top: 6px; width: 18px; height: 18px; border: 2px solid var(--grade-a); border-radius: 50%; background: radial-gradient(circle, var(--grade-a) 0 4px, transparent 5px); }
+.promise strong { display: block; }
+
+.req-table, .grade-table, .err-table { width: 100%; border-collapse: collapse; background: var(--paper); font-size: 15px; }
+.req-table th, .req-table td, .grade-table th, .grade-table td, .err-table th, .err-table td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+.req-table th, .err-table th { background: var(--tab); width: 32%; font-weight: 700; }
+.grade-table th { background: var(--tab); }
+.grade-table td:first-child { width: 64px; text-align: center; }
+.table-scroll { overflow-x: auto; }
+
+/* 手順 */
+.steps { counter-reset: step; padding: 0; margin: 0; list-style: none; }
+.steps > li { counter-increment: step; position: relative; padding: 0 0 24px 52px; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--font-head); font-weight: 800; }
+.steps > li::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: 6px; border-left: 2px dotted var(--line); }
+.steps > li:last-child::after { display: none; }
+.steps > li:last-child { padding-bottom: 0; }
+.steps h3 { margin: 2px 0 6px; font-size: 18px; }
+.steps p { margin: 0 0 8px; }
+
+pre { background: var(--ink); color: #F1F5F8; border-radius: 4px; padding: 12px 14px; overflow-x: auto; font-size: 14px; line-height: 1.6; margin: 8px 0 10px; }
+pre .c { color: #9FB4C2; }
+:not(pre) > code { background: var(--tab); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; font-size: .92em; word-break: break-all; }
+kbd { background: var(--paper); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 6px; font-size: .9em; }
+
+.note { background: var(--note-bg); border-left: 4px solid var(--note-line); padding: 12px 16px; border-radius: 0 4px 4px 0; margin: 12px 0; font-size: 15px; }
+.note.warn { background: #FBE9E2; border-left-color: var(--red); }
+.note p { margin: 0; }
+.note p + p { margin-top: 6px; }
+.note strong:first-child { display: block; }
+
+details { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 0 16px; margin: 8px 0; }
+details[open] { padding-bottom: 12px; }
+summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
+
+.smartscreen { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; }
+.ss-box { background: #0067B8; color: #fff; border-radius: 4px; padding: 16px; font-size: 13px; font-family: 'Segoe UI', var(--font-body); }
+.ss-box b { display: block; font-size: 17px; margin-bottom: 8px; }
+.ss-box .ss-link { text-decoration: underline; color: #fff; outline: 2px solid #FFD54A; outline-offset: 2px; }
+.ss-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.ss-btns span { border: 1px solid #fff; padding: 4px 14px; }
+.ss-btns span.hl { outline: 2px solid #FFD54A; outline-offset: 2px; }
+.ss-cap { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+
+.dl { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.dl .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+
+footer { background: var(--ink); color: #DCE4EA; font-size: 13px; padding: 24px 0; margin-top: 40px; }
+footer p { margin: 0 0 4px; }
+footer a { color: #fff; }
+
+@media (max-width: 760px) {
+  .hero { padding-top: 32px; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .cards, .promise, .smartscreen { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .steps > li { padding-left: 46px; }
+  .req-table th, .err-table th { width: 38%; }
+}
+@media (max-width: 420px) {
+  .flow { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="サーバーカルテ トップへ">
+      <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="26" rx="3" fill="#F8FBFC" stroke="#DCE4EA" stroke-width="2"/><path d="M16 10v10M11 15h10" stroke="#C2410C" stroke-width="3"/></svg>
+      サーバーカルテ
+    </a>
+    <nav class="site-nav" aria-label="ページ内の案内">
+      <a href="#features">できること</a>
+      <a href="#prepare">準備</a>
+      <a href="#ssh">SSHの導入</a>
+      <a href="#install">インストール</a>
+      <a href="#usage">使い方</a>
+      <a href="#faq">困ったとき</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ファーストビュー -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">初学者向け サーバー診断アプリ</p>
+        <h1>はじめてのサーバーに、<br>はじめての健康診断</h1>
+        <p class="lead">
+          生成AIに教わりながら建てた自宅サーバー、そのまま外に公開して大丈夫？<br>
+          サーバーカルテは、パソコンのアプリに接続先を入れて押すだけで、ありがちな設定ミスを見つけ、
+          <strong>なぜ危ないのか・どう直すのか</strong>を日本語で教えてくれます。
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#install">ダウンロードと導入</a>
+          <a class="btn secondary" href="#usage">使い方を見る</a>
+        </div>
+      </div>
+
+      <figure style="margin:0">
+        <div class="mock" role="img" aria-label="カルテ画面のイメージ。総合判定D。ポート診断D、SSH設定診断D、パッケージ更新診断C、不要ファイル診断A">
+          <div class="mock-head"><strong>カルテ</strong><span>192.168.56.105　2026/12/14 10:30</span></div>
+          <div class="mock-overall"><span class="grade lg g-d">D</span><div><strong>総合判定</strong><br><span style="font-size:13px">早めに直しましょう</span></div></div>
+          <div class="mock-row"><span class="name">ポート診断</span><span class="grade g-d">D</span><span class="mock-note">外部から届くポートがあります</span></div>
+          <div class="mock-row"><span class="name">SSH設定診断</span><span class="grade g-d">D</span><span class="mock-note">パスワードでログインできます</span></div>
+          <div class="mock-row"><span class="name">パッケージ更新診断</span><span class="grade g-c">C</span><span class="mock-note">未適用の更新があります</span></div>
+          <div class="mock-row"><span class="name">不要ファイル診断</span><span class="grade g-a">A</span><span class="mock-note">問題なし</span></div>
+        </div>
+        <figcaption class="mock-cap">画面のイメージです（実際の表示とは異なります）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- できること -->
+  <section class="block" id="features">
+    <div class="wrap">
+      <h2 class="sec-title"><span class="no">01</span>できること</h2>
+      <p class="sec-lead">初学者がつまずきやすい4つの項目に絞って診断します。結果は健康診断の結果票のように、A〜Eの判定で表示します。</p>
+
+      <div class="cards">
+        <div class="card">
+          <h3>ポート診断</h3>
+          <p>サーバーで開いているポートを調べ、外部から届く状態になっていないかを確かめます。ファイアウォール（ufw）の状態や、ufwをすり抜けるDockerの公開ポートも確認します。</p>
+          <p class="example">例：データベースのポートが外部から届く状態</p>
+        </div>
+        <div class="card">
+          <h3>SSH設定診断</h3>
+          <p>実際に効いているSSHの設定を読み取り、パスワードでのログインやrootでのログインが許可されていないかを確かめます。</p>
+          <p class="example">例：パスワードでログインできる → 鍵認証への切り替えを案内</p>
+        </div>
+        <div class="card">
+          <h3>不要ファイル診断</h3>
+          <p>Webで公開しているフォルダに、<code>.env</code>・<code>.git</code>・秘密鍵・バックアップやダンプのファイルなど、見られてはいけないものが置かれていないかを確かめます。</p>
+          <p class="example">例：公開フォルダに .env が置かれている</p>
+        </div>
+        <div class="card">
+          <h3>パッケージ更新診断</h3>
+          <p>未適用のセキュリティ更新がないか、OSのサポート期限が切れていないか、再起動待ちになっていないかを確かめます。</p>
+          <p class="example">例：セキュリティ更新が適用されないまま放置されている</p>
+        </div>
+      </div>
+
+      <ol class="flow flow-wrap" aria-label="診断の流れ">
+        <li><strong>気づく</strong>ボタンひとつで診断。コマンド操作は不要です</li>
+        <li><strong>理解する</strong>何が起きていて、なぜ危ないのかを日本語で説明します</li>
+        <li><strong>直す</strong>直し方の手順と、生成AIに相談するための文面を用意します</li>
+        <li><strong>確かめる</strong>直したあと「もう一度診断」で、直ったことを確かめます</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 安心して使うために -->
+  <section class="block" id="safety">
+    <div class="wrap">
+      <h2 class="sec-title"><span class="no">02</span>安心して使うために</h2>
+      <p class="sec-lead">診断ツールそのものが新しい危険にならないように作っています。</p>
+      <div class="paper">
+        <ul class="promise">
+          <li><strong>読み取りのみ</strong>設定を読むだけで、サーバーの設定は変更しません。パッケージ一覧の更新（<code>apt update</code>）もしません。</li>
+          <li><strong>パスワードは保存しません</strong>SSHのパスワード・鍵のパスフレーズ・sudoのパスワードは、ファイルに保存しません。アプリを閉じるか受付に戻ると消えます。</li>
+          <li><strong>外部に送りません</strong>診断結果や接続先は、あなたのパソコンの中だけで扱います。</li>
+          <li><strong>相談文は伏せてコピー</strong>生成AIに相談する文面は、IPアドレス・ホスト名・ユーザー名を伏せた形でコピーします。</li>
+        </ul>
+      </div>
+      <div class="note warn">
+        <p><strong>自分が管理しているサーバーだけを診断してください</strong></p>
+        <p>他人のサーバーに許可なく接続・診断すると、法律に触れるおそれがあります。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 準備 -->
+  <section class="block" id="prepare">
+    <div class="wrap">
+      <h2 class="sec-title"><span class="no">03</span>準備するもの</h2>
+      <p class="sec-lead">診断するには、パソコンからサーバーにSSHで接続できることが必要です。</p>
+      <div class="table-scroll">
+        <table class="req-table">
+          <tr><th>パソコン</th><td>Windows 10 / 11（64ビット）</td></tr>
+          <tr><th>診断するサーバー</th><td>Ubuntu（Ubuntu 20.04 で動作を確認しています）。Ubuntu以外のOSには、今は対応していません</td></tr>
+          <tr><th>サーバー側の準備</th><td>SSHサーバー（OpenSSH）が動いていること。まだの場合は<a href="#ssh">次の手順</a>で入れてください</td></tr>
+          <tr><th>ログインするユーザー</th><td>sudo が使えるユーザー（Ubuntuのインストール時に作ったユーザーなら、ふつうは使えます）</td></tr>
+          <tr><th>ネットワーク</th><td>パソコンとサーバーが同じネットワーク（自宅のLANなど）にあり、サーバーのIPアドレスに接続できること</td></tr>
+        </table>
+      </div>
+      <p class="ss-cap">サーバーにアプリを入れる必要はありません。</p>
+    </div>
+  </section>
+
+  <!-- SSHの導入 -->
+  <section class="block" id="ssh">
+    <div class="wrap">
+      <h2 class="sec-title"><span class="no">04</span>サーバーにSSHを導入する</h2>
+      <p class="sec-lead">すでにパソコンから <code>ssh</code> でログインできている場合は、この手順はとばしてかまいません。</p>
+
+      <ol class="steps">
+        <li>
+          <h3>サーバーでSSHサーバーを入れる</h3>
+          <p>サーバーの画面（キーボードとモニター）でログインし、端末で次を実行します。</p>
+<pre><code>sudo apt update
+sudo apt install -y openssh-server
+sudo systemctl enable --now ssh</code></pre>
+          <p>動いているかは、次で確かめられます。<code>active</code> と表示されれば動いています。</p>
+<pre><code>systemctl is-active ssh</code></pre>
+        </li>
+        <li>
+          <h3>サーバーのIPアドレスを調べる</h3>
+<pre><code>hostname -I</code></pre>
+          <p>表示されたアドレス（例：<code>192.168.1.20</code>）を控えておきます。受付票の「接続先」に入れます。</p>
+        </li>
+        <li>
+          <h3>パソコンから接続できるか確かめる</h3>
+          <p>Windowsの「ターミナル」または「PowerShell」を開き、次を実行します（<code>user</code> と IPアドレスは自分のものに変えてください）。</p>
+<pre><code>ssh user@192.168.1.20</code></pre>
+          <p>はじめて接続するときは「このサーバーを信頼するか」を聞かれるので、<kbd>yes</kbd> と入力します。パスワードを入れてログインできれば準備完了です。<kbd>exit</kbd> で抜けます。</p>
+          <div class="note">
+            <p>接続できないときは、IPアドレスの打ち間違い、サーバーの電源、ファイアウォール（ufw）で22番ポートを止めていないかを確かめてください。ufwを使っている場合、SSHを許可するには <code>sudo ufw allow OpenSSH</code> を実行します。</p>
+          </div>
+        </li>
+      </ol>
+
+      <details>
+        <summary>（おすすめ）パスワードの代わりに鍵でログインする</summary>
+        <p>サーバーカルテは、パスワードでのログインができる状態を「危険（D）」と判定し、鍵認証への切り替えを勧めます。先に鍵を作っておくと、診断後の対処がスムーズです。</p>
+        <ol class="steps">
+          <li>
+            <h3>パソコンで鍵を作る（PowerShell）</h3>
+<pre><code>ssh-keygen -t ed25519</code></pre>
+            <p>保存場所はそのまま <kbd>Enter</kbd>。パスフレーズ（鍵のパスワード）は設定をおすすめします。</p>
+          </li>
+          <li>
+            <h3>公開鍵をサーバーに登録する（PowerShell）</h3>
+<pre><code>type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh user@192.168.1.20 "mkdir -p ~/.ssh &amp;&amp; chmod 700 ~/.ssh &amp;&amp; cat &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 600 ~/.ssh/authorized_keys"</code></pre>
+          </li>
+          <li>
+            <h3>鍵でログインできるか確かめる</h3>
+<pre><code>ssh -i $env:USERPROFILE\.ssh\id_ed25519 user@192.168.1.20</code></pre>
+            <p>サーバーのパスワードではなく、鍵のパスフレーズを聞かれれば成功です。</p>
+          </li>
+        </ol>
+        <div class="note warn">
+          <p>パスワードでのログインを止めるのは、<strong>鍵でログインできることを確かめてから</strong>にしてください。先に止めると、サーバーに入れなくなります。止め方は、診断結果の「どう直す？」で案内します。</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- インストール -->
+  <section class="block" id="install">
+    <div class="wrap">
+      <h2 class="sec-title"><span class="no">05</span>ダウンロードと起動</h2>
+      <p class="sec-lead">インストールは不要です。ダウンロードした exe をそのまま起動します。</p>
+
+      <div class="paper dl">
+        <a class="btn primary" aria-disabled="true" tabindex="-1">Windows版をダウンロード（準備中）</a>
+        <span class="ss-cap" style="margin:0">配布の準備ができしだい、ここからダウンロードできるようにします。</span>
+      </div>
+
+      <h3 style="margin-top:28px">「WindowsによってPCが保護されました」と表示されたら</h3>
+      <p>
+        サーバーカルテは、学生の個人制作のため<strong>コード署名</strong>（発行元を証明する電子署名）をしていません。
+        そのため、はじめて起動するときに Windows の保護機能（SmartScreen）が警告を出すことがあります。
+        このページからダウンロードしたファイルであれば、次の手順で起動できます。
+      </p>
+      <div class="smartscreen" aria-hidden="true">
+        <div>
+          <div class="ss-box">
+            <b>WindowsによってPCが保護されました</b>
+            Microsoft Defender SmartScreen は認識されないアプリの起動を停止しました。…<br><br>
+            <span class="ss-link">詳細情報</span>
+            <div class="ss-btns"><span>実行しない</span></div>
+          </div>
+          <p class="ss-cap">① 「詳細情報」を押す</p>
+        </div>
+        <div>
+          <div class="ss-box">
+            <b>WindowsによってPCが保護されました</b>
+            アプリ：（ダウンロードした exe の名前）<br>発行元：不明な発行元<br><br>
+            <div class="ss-btns"><span class="hl">実行</span><span>実行しない</span></div>
+          </div>
+          <p class="ss-cap">② 「実行」を押す</p>
+        </div>
+      </div>
+      <p class="ss-cap">警告画面のイメージです。文言はWindowsのバージョンによって少し異なります。</p>
+      <div class="note">
+        <p>このページ以外から入手した exe は起動しないでください。署名がないため、改ざんされたファイルとの見分けがつきにくくなります。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 使い方 -->
+  <section class="block" id="usage">
+    <div class="wrap">
+      <h2 class="sec-title"><span class="no">06</span>使い方</h2>
+      <p class="sec-lead">病院と同じく、受付 → 診察 → カルテ の順に進みます。</p>
+
+      <ol class="steps">
+        <li>
+          <h3>受付票に記入する</h3>
+          <p>接続先（IPアドレス）・ポート（ふつうは22）・ユーザー名・ログイン方法（パスワード／鍵ファイル）・管理者パスワード（sudo）を入力します。</p>
+          <p>sudo のパスワードは、ファイアウォールの状態やSSHの設定など、管理者でないと読めない情報を調べるために使います。保存はしません。</p>
+          <p>「公開フォルダ」は不要ファイル診断で調べる場所です。空欄なら <code>/var/www</code> を調べます。</p>
+          <p>最後に「自分が管理しているサーバーです」にチェックし、<strong>「受付して診断する」</strong>を押します。</p>
+        </li>
+        <li>
+          <h3>はじめての接続では、サーバーの指紋を確かめる</h3>
+          <p>なりすましを防ぐため、はじめて接続するサーバーでは「指紋」（サーバーの身分証のようなもの）が表示されます。気になる場合は、サーバーで次を実行して同じか見比べ、「接続する」を押します。</p>
+<pre><code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code></pre>
+          <p>前回と指紋が違うときは、すり替わっている可能性があるため接続しません。</p>
+        </li>
+        <li>
+          <h3>診察中（しばらく待つ）</h3>
+          <p>接続・OSの確認のあと、4つの診断を順番に行います。途中でやめたいときは「中止」を押します。</p>
+        </li>
+        <li>
+          <h3>カルテで結果を見る</h3>
+          <p>総合判定と、診断ごとの判定が表示されます。総合判定は、いちばん悪い判定に合わせます。気になる項目を選ぶと、詳しい説明が開きます。</p>
+          <ul>
+            <li><strong>何が起きている？</strong>　見つかった問題</li>
+            <li><strong>なぜ危ない？</strong>　放っておくと何が起きうるか</li>
+            <li><strong>どう直す？</strong>　直し方の手順</li>
+            <li><strong>AIに相談する</strong>　「相談文をコピー」で、IPアドレスなどを伏せた文面を生成AIに貼り付けられます</li>
+            <li><strong>根拠</strong>　実際に実行したコマンドと、その結果</li>
+          </ul>
+        </li>
+        <li>
+          <h3>直して、もう一度診断する</h3>
+          <p>説明に沿って直したら、カルテの<strong>「もう一度診断」</strong>を押します。同じ受付内容で診断し直すので、直ったことをその場で確かめられます。</p>
+          <p>次回以降は、受付票の「再診の方」から前回のサーバーを選ぶと、接続先などが書き写されます（パスワードは毎回入力します）。</p>
+        </li>
+      </ol>
+
+      <h3 style="margin-top:32px">判定の見方</h3>
+      <div class="table-scroll">
+        <table class="grade-table">
+          <tr><th>判定</th><th>意味</th><th>目安</th></tr>
+          <tr><td><span class="grade g-a">A</span></td><td>問題なし</td><td>このままで大丈夫です</td></tr>
+          <tr><td><span class="grade g-b">B</span></td><td>軽微</td><td>直さなくても大きな問題はありません</td></tr>
+          <tr><td><span class="grade g-c">C</span></td><td>要注意</td><td>直したほうがよい状態です</td></tr>
+          <tr><td><span class="grade g-d">D</span></td><td>危険</td><td>早めに直しましょう</td></tr>
+          <tr><td><span class="grade g-e">E</span></td><td>緊急</td><td>今すぐ直しましょう。外部に公開しているなら、直すまで公開を止めることも考えてください</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 困ったとき -->
+  <section class="block" id="faq">
+    <div class="wrap">
+      <h2 class="sec-title"><span class="no">07</span>困ったとき</h2>
+      <div class="table-scroll">
+        <table class="err-table">
+          <tr><th>サーバーに接続できませんでした</th><td>IPアドレスとポートが合っているか、サーバーの電源が入っているかを確かめてください。<a href="#ssh">SSHの導入</a>の手順3で、パソコンから接続できるかを試すと原因を切り分けられます。</td></tr>
+          <tr><th>ユーザー名またはパスワード（鍵）が違います</th><td>入力を確かめてください。鍵ファイルを使う場合は、公開鍵（<code>.pub</code>）ではなく秘密鍵のファイル（例：<code>id_ed25519</code>）を選びます。</td></tr>
+          <tr><th>sudoパスワードが違うか、sudo権限がありません</th><td>ログインしたユーザーで <code>sudo -v</code> が通るか、サーバーで確かめてください。</td></tr>
+          <tr><th>現在はUbuntuのみ対応しています</th><td>今のところ、Ubuntu以外のOSは診断できません。</td></tr>
+          <tr><th>診断中に接続が切れました</th><td>ネットワークの状態を確かめて、もう一度お試しください。</td></tr>
+        </table>
+      </div>
+
+      <details>
+        <summary>Docker のコンテナの中も調べますか？</summary>
+        <p>いいえ。コンテナの中のファイルは調べません。ただし、Docker で公開しているポートは、ファイアウォール（ufw）をすり抜けて外部から届くことがあるため、ポート診断で確認します。</p>
+      </details>
+      <details>
+        <summary>診断するとサーバーの設定が変わりますか？</summary>
+        <p>変わりません。設定ファイルや状態を読み取るだけです。パッケージ一覧の更新（<code>apt update</code>）も行わず、サーバーに残っている情報をそのまま読みます。そのため、パッケージ一覧が古い場合はその旨を表示します。</p>
+      </details>
+      <details>
+        <summary>診断結果はどこかに送られますか？</summary>
+        <p>送られません。保存するのは、受付票の内容（パスワード類を除く）、サーバーの指紋、受診日と総合判定だけで、どれもあなたのパソコンの中に保存します。</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>サーバーカルテ — 就職作品（2026年度後期）</p>
+    <p>このアプリは学生の個人制作です。診断結果はすべての危険を見つけることを保証するものではありません。</p>
+  </div>
+</footer>
+
+</body>
 </html>
