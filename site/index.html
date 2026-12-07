@@ -366,6 +366,24 @@ sudo systemctl enable --now ssh</code></pre>
         </span>
       </div>
 
+      <h3 style="margin-top:28px">ブラウザに「一般的にダウンロードされていません」と表示されたら</h3>
+      <p>
+        コード署名がなく、まだダウンロードした人が少ない exe は、主に <strong>Edge</strong> が念のためダウンロードを止めます（Chrome でも設定によっては止まることがあります）。
+        ファイルに問題が見つかったという意味ではありません。このページからダウンロードした場合は、次の手順で保存できます。
+      </p>
+      <ol>
+        <li>ダウンロードの一覧で、警告の右にある「…」を押します。</li>
+        <li>メニューから「保存」を押します。</li>
+        <li>「開く前に、信頼できることを確認してください」という画面が出たら、青い「削除」ボタンの右の「∨」を押します。</li>
+        <li>「保持する」を押します。</li>
+      </ol>
+      <p>Chrome で止まった場合は、ダウンロードの一覧の「…」（またはメニュー）から「保存」（「ダウンロードを続行」）を選びます。</p>
+      <p>
+        保存を選ぶまでは、ダウンロードしたフォルダに <code>未確認 123456.crdownload</code> のような名前の仮のファイルができます（数字は毎回変わります）。
+        これはアプリ本体ではないので、開いたり名前を変えたりしないでください。「保存」を選ぶと <code>server-karte.exe</code> に変わります。
+      </p>
+      <p class="ss-cap">ボタンの名前は、ブラウザのバージョンによって少し異なります。</p>
+
       <h3 style="margin-top:28px">「WindowsによってPCが保護されました」と表示されたら</h3>
       <p>
         サーバーカルテは、学生の個人制作のため<strong>コード署名</strong>（発行元を証明する電子署名）をしていません。
@@ -376,7 +394,7 @@ sudo systemctl enable --now ssh</code></pre>
         <div>
           <div class="ss-box">
             <b>WindowsによってPCが保護されました</b>
-            Microsoft Defender SmartScreen は認識されないアプリの起動を停止しました。…<br><br>
+            Microsoft Defender SmartScreen は認識されないアプリの起動を停止しました。このアプリを実行すると、PC が危険にさらされる可能性があります。<br><br>
             <span class="ss-link">詳細情報</span>
             <div class="ss-btns"><span>実行しない</span></div>
           </div>
@@ -385,7 +403,7 @@ sudo systemctl enable --now ssh</code></pre>
         <div>
           <div class="ss-box">
             <b>WindowsによってPCが保護されました</b>
-            アプリ：（ダウンロードした exe の名前）<br>発行元：不明な発行元<br><br>
+            アプリ：server-karte.exe<br>発行元：不明な発行元<br><br>
             <div class="ss-btns"><span class="hl">実行</span><span>実行しない</span></div>
           </div>
           <p class="ss-cap">② 「実行」を押す</p>
@@ -460,6 +478,8 @@ sudo systemctl enable --now ssh</code></pre>
       <h2 class="sec-title"><span class="no">07</span>困ったとき</h2>
       <div class="table-scroll">
         <table class="err-table">
+          <tr><th>「一般的にダウンロードされていません」と表示される</th><td>ブラウザ（主にEdge）が念のため止めています。Edgeでは、ダウンロードの一覧の「…」→「保存」→「削除」の右の「∨」→「保持する」で保存できます。手順は<a href="#install">ダウンロードと起動</a>にあります。</td></tr>
+          <tr><th>「未確認 ～.crdownload」というファイルができた</th><td>保存の確認待ちの仮のファイルで、アプリ本体ではありません。ブラウザのダウンロードの一覧で「保存」を選ぶと <code>server-karte.exe</code> に変わります。うまくいかないときは削除して、もう一度ダウンロードしてください。</td></tr>
           <tr><th>サーバーに接続できませんでした</th><td>IPアドレスとポートが合っているか、サーバーの電源が入っているかを確かめてください。<a href="#ssh">SSHの導入</a>の手順3で、パソコンから接続できるかを試すと原因を切り分けられます。</td></tr>
           <tr><th>ユーザー名またはパスワード（鍵）が違います</th><td>入力を確かめてください。鍵ファイルを使う場合は、公開鍵（<code>.pub</code>）ではなく秘密鍵のファイル（例：<code>id_ed25519</code>）を選びます。</td></tr>
           <tr><th>sudoパスワードが違うか、sudo権限がありません</th><td>ログインしたユーザーで <code>sudo -v</code> が通るか、サーバーで確かめてください。</td></tr>
