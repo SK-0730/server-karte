@@ -518,6 +518,25 @@ button.secondary {
     border-top-color: var(--red);
 }
 
+/* このアプリについて（ライセンス表示は長いので幅を広げ、枠の中でスクロール） */
+.dialog.wide {
+    max-width: 760px;
+}
+
+.notices {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--tab);
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    margin: 0;
+    max-height: 50vh;
+    overflow: auto;
+}
+
 .dialog.danger h2 {
     color: var(--red);
 }

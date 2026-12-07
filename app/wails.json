@@ -12,7 +12,7 @@
   },
   "info": {
     "productName": "サーバーカルテ",
-    "productVersion": "0.1.0",
+    "productVersion": "0.1.1",
     "comments": "初学者向けのサーバー診断アプリ（読み取りのみ）"
   }
 }

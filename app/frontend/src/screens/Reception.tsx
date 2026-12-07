@@ -71,6 +71,7 @@ type Props = {
     onSubmit: () => void;
     servers: store.Server[]; // 再診の方（保存した受付票）
     storeError?: string;
+    onAbout: () => void; // このアプリについて（ライセンス）
 };
 
 // 前回の判定を、診察券の判子のことばにする
@@ -86,7 +87,7 @@ function formatDate(iso: string): string {
     return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
 
-export function Reception({form, onChange, onSubmit, servers, storeError}: Props) {
+export function Reception({form, onChange, onSubmit, servers, storeError, onAbout}: Props) {
     const errors = validate(form);
     const ready = errors.length === 0;
     const [picked, setPicked] = useState<number | null>(null);
@@ -331,6 +332,7 @@ export function Reception({form, onChange, onSubmit, servers, storeError}: Props
                     </section>
 
                     <p className="muted small">接続情報（パスワードを除く）と受診の記録は、このPCの中にだけ保管されます。</p>
+                    <button type="button" className="toggle small" onClick={onAbout}>このアプリについて（ライセンス）</button>
                 </aside>
             </div>
         </div>

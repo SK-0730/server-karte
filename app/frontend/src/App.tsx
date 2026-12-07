@@ -11,6 +11,7 @@ import {HostKeyDialog} from './screens/HostKeyDialog';
 import {Checkup, initialSteps, Step} from './screens/Checkup';
 import {ErrorDialog} from './screens/ErrorDialog';
 import {Karte} from './screens/Karte';
+import {AboutDialog} from './screens/AboutDialog';
 
 type Screen = 'reception' | 'checkup' | 'karte';
 
@@ -18,7 +19,8 @@ type Dialog =
     | { kind: 'none' }
     | { kind: 'hostkey-unknown'; fingerprint: string }
     | { kind: 'hostkey-mismatch'; fingerprint: string; expected: string }
-    | { kind: 'error'; message: string };
+    | { kind: 'error'; message: string }
+    | { kind: 'about' };
 
 type Progress = { step: string; status: 'running' | 'done'; detail?: string };
 
@@ -118,7 +120,8 @@ function App() {
     return (
         <div className="page">
             {screen === 'reception' && <Reception form={form} onChange={setForm} onSubmit={() => start()}
-                                                       servers={servers} storeError={storeError}/>}
+                                                       servers={servers} storeError={storeError}
+                                                       onAbout={() => setDialog({kind: 'about'})}/>}
             {screen === 'checkup' && (
                 <Checkup host={title} steps={steps} onCancel={() => CancelCheck()}/>
             )}
@@ -137,6 +140,7 @@ function App() {
                                onClose={backToReception}/>
             )}
             {dialog.kind === 'error' && <ErrorDialog message={dialog.message} onClose={backToReception}/>}
+            {dialog.kind === 'about' && <AboutDialog onClose={() => setDialog({kind: 'none'})}/>}
         </div>
     );
 }

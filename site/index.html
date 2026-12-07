@@ -360,6 +360,7 @@ sudo systemctl enable --now ssh</code></pre>
       <div class="paper dl">
         <a class="btn primary" href="https://github.com/SK-0730/server-karte/releases/latest/download/server-karte.exe">Windows版をダウンロード（exe）</a>
         <span class="ss-cap" style="margin:0">
+          <span id="latest-release">最新版：<a href="https://github.com/SK-0730/server-karte/releases/latest">リリース一覧</a>で確認できます</span><br>
           Windows 10 / 11（64bit）向け。いつでも最新版をダウンロードします。<br>
           過去の版やファイルのハッシュ値（SHA256）は<a href="https://github.com/SK-0730/server-karte/releases">リリース一覧</a>で確認できます。
         </span>
@@ -491,5 +492,27 @@ sudo systemctl enable --now ssh</code></pre>
   </div>
 </footer>
 
+<script>
+// 最新版のバージョンと公開日を GitHub Releases から取ってきて表示する。
+// 取れなかったとき（通信できない・回数制限など）は「リリース一覧で確認」のまま。
+(function () {
+  var el = document.getElementById('latest-release');
+  if (!el || !window.fetch) return;
+  fetch('https://api.github.com/repos/SK-0730/server-karte/releases/latest', {headers: {Accept: 'application/vnd.github+json'}})
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rel) {
+      if (!rel || !rel.tag_name) return;
+      var d = new Date(rel.published_at);
+      var date = isNaN(d) ? '' : d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' 公開';
+      el.textContent = '';
+      el.appendChild(document.createTextNode('最新版：'));
+      var b = document.createElement('strong');
+      b.textContent = rel.tag_name;
+      el.appendChild(b);
+      if (date) el.appendChild(document.createTextNode('（' + date + '）'));
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
