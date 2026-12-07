@@ -63,8 +63,9 @@ func NewApp() *App {
 	return &App{hostKeys: sshclient.NewMemoryHostKeyStore()}
 }
 
-// appVersion は受診の記録に残すアプリのバージョン（判定の基準が変わったときの比較用）。
-const appVersion = "0.2.0"
+// ruleVersion は判定基準の版。受診の記録（diagnoses.app_version）に残し、基準が変わったときの比較に使う。
+// 配布するアプリの版（wails.json の productVersion。about.go）とは別物。列名は既存の記録との互換のため app_version のまま。
+const ruleVersion = "0.2.0"
 
 // startup はアプリ起動時に呼ばれる。保存先（SQLite）を開く。
 func (a *App) startup(ctx context.Context) {
@@ -328,7 +329,7 @@ func (a *App) saveRecord(form ReceptionForm, info osinfo.Info, overall karte.Gra
 	if err == nil {
 		err = a.store.SaveDiagnosis(store.Diagnosis{
 			ServerID: id, StartedAt: startedAt, FinishedAt: time.Now(), Status: "completed",
-			OSName: info.Name, OSVersion: info.VersionID, OverallGrade: string(overall), AppVersion: appVersion,
+			OSName: info.Name, OSVersion: info.VersionID, OverallGrade: string(overall), AppVersion: ruleVersion,
 		})
 	}
 	if err != nil {

@@ -71,6 +71,20 @@ export namespace karte {
 
 export namespace main {
 	
+	export class AboutInfo {
+	    version: string;
+	    notices: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new AboutInfo(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.version = source["version"];
+	        this.notices = source["notices"];
+	    }
+	}
 	export class ConnectionResult {
 	    status: string;
 	    message: string;
