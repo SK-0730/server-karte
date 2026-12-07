@@ -22,7 +22,7 @@ type AboutInfo struct {
 }
 
 // About はバージョン（wails.json の info.productVersion）とライセンス表示を返す。
-// 判定基準の版 ruleVersion（app.go）とは別物。
+// 受診の記録（diagnoses.app_version）にも同じ版を残す。
 func (a *App) About() AboutInfo {
 	return AboutInfo{Version: productVersion(), Notices: thirdPartyNotices}
 }
